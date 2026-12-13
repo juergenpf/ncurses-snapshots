@@ -74,7 +74,7 @@ METHOD(do_color, void)(int oldpair, int
 METHOD(curs_set, int)(int visibility);
 METHOD(hwlabel, void)(int num, const char *label);
 METHOD(hwlabelonoff, void)(bool on);
-METHOD(print, int)(char *data, int len);
+METHOD(print, int)(const char *data, int len);
 METHOD(read, int)(int *buf);
 METHOD(twait, int)(int mode, int
 			  milliseconds, int *timeleft
@@ -823,7 +823,7 @@ METHOD(hwlabelonoff, void)(bool on GCC_UNUSED) {
     return;
 }
 
-METHOD(print, int)(char *data, int len) {
+METHOD(print, int)(const char *data, int len) {
     int rc = ERR;
     return (rc);
 }
