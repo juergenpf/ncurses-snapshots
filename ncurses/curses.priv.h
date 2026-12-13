@@ -2325,6 +2325,7 @@ extern NCURSES_EXPORT(void) _nc_scroll_window (WINDOW *, int const, int const, i
 
 #if USE_WIDEC_SUPPORT
 extern NCURSES_EXPORT(int) _nc_insert_wch(WINDOW *, const cchar_t *);
+extern NCURSES_EXPORT(size_t) _nc_sizeof_cchar(void);
 #endif
 
 #if USE_WIDEC_SUPPORT && !(defined(USE_TERMLIB) || defined(USE_BUILD_CC))

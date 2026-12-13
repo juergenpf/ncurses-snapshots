@@ -156,3 +156,13 @@ getcchar(const cchar_t *wcval,
     TR(TRACE_CCALLS, (T_RETURN("%d"), code));
     return (code);
 }
+
+/*
+* This function might be helpful for dynamic language bindings to ncurses
+* to determine the size of a cchar_t structure at runtime.
+*/
+NCURSES_EXPORT(size_t)
+_nc_sizeof_cchar(void)
+{
+    return sizeof(cchar_t);
+}
