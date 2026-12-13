@@ -2676,7 +2676,7 @@ typedef struct {
     int (*curs_set)(int visibility);
     void (*hwlabel)(int num, const char* label);
     void (*hwlabelonoff)(bool on);
-    int (*print)(constchar* data, int len);
+    int (*print)(const char* data, int len);
     int (*read)(int *buf);
     int (*twait)(int, int, int* EVENTLIST_2nd(_nc_eventlist*));
     int (*mvcur)(int yold, int xold, int y, int x);
