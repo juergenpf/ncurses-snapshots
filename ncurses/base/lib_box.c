@@ -43,16 +43,15 @@
 
 #include <curses.priv.h>
 
-MODULE_ID("$Id: lib_box.c,v 1.28 2026/08/22 19:46:08 tom Exp $")
+MODULE_ID("$Id: lib_box.c,v 1.30 2026/12/26 19:36:55 tom Exp $")
 
 #if USE_WIDEC_SUPPORT
-static NCURSES_INLINE chtype
+static NCURSES_INLINE NCURSES_CH_T
 _my_render(WINDOW *win, chtype ch)
 {
     NCURSES_CH_T wch;
     SetChar2(wch, ch);
-    wch = _nc_render(win, wch);
-    return ((attr_t) CharOf(wch)) | AttrOf(wch);
+    return _nc_render(win, wch);
 }
 
 #define RENDER_WITH_DEFAULT(ch,def) w ## ch = _my_render(win, (ch == 0) ? def : ch)
@@ -69,7 +68,7 @@ wborder(WINDOW *win,
 {
     NCURSES_SIZE_T i;
     NCURSES_SIZE_T endx, endy;
-    chtype wls, wrs, wts, wbs, wtl, wtr, wbl, wbr;
+    NCURSES_CH_T wls, wrs, wts, wbs, wtl, wtr, wbl, wbr;
 
     T((T_CALLED("wborder(%p,%s,%s,%s,%s,%s,%s,%s,%s)"),
        (void *) win,
@@ -94,46 +93,55 @@ wborder(WINDOW *win,
     RENDER_WITH_DEFAULT(bl, ACS_LLCORNER);
     RENDER_WITH_DEFAULT(br, ACS_LRCORNER);
 
+#if USE_WIDEC_SUPPORT
+#define TraceChar(n,c) _tracecchar_t2(n, &c)
+#else
+#define TraceChar(n,c) _tracechtype2(n, c)
+#endif
+
     T(("using %s, %s, %s, %s, %s, %s, %s, %s",
-       _tracechtype2(1, wls),
-       _tracechtype2(2, wrs),
-       _tracechtype2(3, wts),
-       _tracechtype2(4, wbs),
-       _tracechtype2(5, wtl),
-       _tracechtype2(6, wtr),
-       _tracechtype2(7, wbl),
-       _tracechtype2(8, wbr)));
+       TraceChar(1, wls),
+       TraceChar(2, wrs),
+       TraceChar(3, wts),
+       TraceChar(4, wbs),
+       TraceChar(5, wtl),
+       TraceChar(6, wtr),
+       TraceChar(7, wbl),
+       TraceChar(8, wbr)));
 
     endx = win->_maxx;
     endy = win->_maxy;
 
+    /* draw the top/bottom horizontal lines */
     for (i = 0; i <= endx; i++) {
-	SetChar2(win->_line[0].text[i], wts);
-	SetChar2(win->_line[endy].text[i], wbs);
+	win->_line[0].text[i] = wts;
+	win->_line[endy].text[i] = wbs;
     }
     win->_line[endy].firstchar = win->_line[0].firstchar = 0;
     win->_line[endy].lastchar = win->_line[0].lastchar = endx;
 
+    /* draw the left/right vertical lines */
     for (i = 0; i <= endy; i++) {
 #if USE_WIDEC_SUPPORT
 	if (endx > 0 && isWidecExt(win->_line[i].text[endx])) {
-	    SetChar2(win->_line[i].text[endx - 1], ' ');
+	    win->_line[i].text[endx - 1] = _nc_render_blank(win);
 	}
 #endif
-	SetChar2(win->_line[i].text[0], wls);
-	SetChar2(win->_line[i].text[endx], wrs);
+	win->_line[i].text[0] = wls;
+	win->_line[i].text[endx] = wrs;
 	win->_line[i].firstchar = 0;
 	win->_line[i].lastchar = endx;
 #if USE_WIDEC_SUPPORT
 	if (endx > 0 && isWidecExt(win->_line[i].text[1])) {
-	    SetChar2(win->_line[i].text[1], ' ');
+	    win->_line[i].text[1] = _nc_render_blank(win);
 	}
 #endif
     }
-    SetChar2(win->_line[0].text[0], wtl);
-    SetChar2(win->_line[0].text[endx], wtr);
-    SetChar2(win->_line[endy].text[0], wbl);
-    SetChar2(win->_line[endy].text[endx], wbr);
+    /* draw the corners */
+    win->_line[0].text[0] = wtl;
+    win->_line[0].text[endx] = wtr;
+    win->_line[endy].text[0] = wbl;
+    win->_line[endy].text[endx] = wbr;
 
     _nc_synchook(win);
     returnCode(OK);

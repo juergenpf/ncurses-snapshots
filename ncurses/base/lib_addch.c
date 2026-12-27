@@ -37,7 +37,7 @@
 #include <curses.priv.h>
 #include <ctype.h>
 
-MODULE_ID("$Id: lib_addch.c,v 1.150 2026/12/20 00:53:52 tom Exp $")
+MODULE_ID("$Id: lib_addch.c,v 1.151 2026/12/27 00:53:29 tom Exp $")
 
 static const NCURSES_CH_T blankchar = NewChar(BLANK_TEXT);
 
@@ -269,6 +269,7 @@ _nc_build_wch(WINDOW *win, ARG_CH_T ch)
 NCURSES_EXPORT(void)
 _nc_fill_halves(WINDOW *win, int y, int x)
 {
+#if 0
     NCURSES_CH_T blank = _nc_render_blank(win);
     NCURSES_CH_T *text = win->_line[y].text;
     if (isWidecBase(text[x])) {
@@ -286,6 +287,11 @@ _nc_fill_halves(WINDOW *win, int y, int x)
 	    text[z] = blank;
 	}
     }
+#else
+    (void) win;
+    (void) y;
+    (void) x;
+#endif
 }
 #endif /* USE_WIDEC_SUPPORT */
 

@@ -1,5 +1,5 @@
 /****************************************************************************
- * Copyright 2020 Thomas E. Dickey                                          *
+ * Copyright 2020,2026 Thomas E. Dickey                                     *
  * Copyright 1998-2016,2017 Free Software Foundation, Inc.                  *
  *                                                                          *
  * Permission is hereby granted, free of charge, to any person obtaining a  *
@@ -43,7 +43,7 @@
 
 #include <curses.priv.h>
 
-MODULE_ID("$Id: lib_hline.c,v 1.16 2020/02/02 23:34:34 tom Exp $")
+MODULE_ID("$Id: lib_hline.c,v 1.17 2026/12/26 19:45:21 tom Exp $")
 
 NCURSES_EXPORT(int)
 whline(WINDOW *win, chtype ch, int n)
@@ -71,10 +71,10 @@ whline(WINDOW *win, chtype ch, int n)
 
 #if USE_WIDEC_SUPPORT
 	if (start > 0 && isWidecExt(line->text[start])) {
-	    SetChar2(line->text[start - 1], ' ');
+	    line->text[start - 1] = _nc_render_blank(win);
 	}
 	if (end < win->_maxx && isWidecExt(line->text[end + 1])) {
-	    SetChar2(line->text[end + 1], ' ');
+	    line->text[end + 1] = _nc_render_blank(win);
 	}
 #endif
 	while (end >= start) {

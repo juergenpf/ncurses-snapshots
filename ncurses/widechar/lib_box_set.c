@@ -1,5 +1,5 @@
 /****************************************************************************
- * Copyright 2020,2024 Thomas E. Dickey                                     *
+ * Copyright 2020-2024,2026 Thomas E. Dickey                                *
  * Copyright 2002-2009,2011 Free Software Foundation, Inc.                  *
  *                                                                          *
  * Permission is hereby granted, free of charge, to any person obtaining a  *
@@ -40,7 +40,7 @@
 
 #include <curses.priv.h>
 
-MODULE_ID("$Id: lib_box_set.c,v 1.8 2024/12/07 20:08:15 tom Exp $")
+MODULE_ID("$Id: lib_box_set.c,v 1.9 2026/12/26 19:54:03 tom Exp $")
 
 NCURSES_EXPORT(int)
 wborder_set(WINDOW *win,
@@ -91,6 +91,7 @@ wborder_set(WINDOW *win,
     endx = win->_maxx;
     endy = win->_maxy;
 
+    /* draw the top/bottom horizontal lines */
     for (i = 0; i <= endx; i++) {
 	win->_line[0].text[i] = wts;
 	win->_line[endy].text[i] = wbs;
@@ -98,12 +99,20 @@ wborder_set(WINDOW *win,
     win->_line[endy].firstchar = win->_line[0].firstchar = 0;
     win->_line[endy].lastchar = win->_line[0].lastchar = endx;
 
+    /* draw the left/right vertical lines */
     for (i = 0; i <= endy; i++) {
+	if (endx > 0 && isWidecExt(win->_line[i].text[endx])) {
+	    win->_line[i].text[endx - 1] = _nc_render_blank(win);
+	}
+	if (endx > 0 && isWidecExt(win->_line[i].text[1])) {
+	    win->_line[i].text[1] = _nc_render_blank(win);
+	}
 	win->_line[i].text[0] = wls;
 	win->_line[i].text[endx] = wrs;
 	win->_line[i].firstchar = 0;
 	win->_line[i].lastchar = endx;
     }
+    /* draw the corners */
     win->_line[0].text[0] = wtl;
     win->_line[0].text[endx] = wtr;
     win->_line[endy].text[0] = wbl;
